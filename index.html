@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Vida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --sage-blue:  #99B4AA;
+    --moss:       #6B6D43;
+    --olive-soft: #ABA66F;
+    --terracotta: #CF7D65;
+    --petal:      #E1B8A2;
+    --cream:      #F2DEC7;
+    --text-dark:  #3A3228;
+    --text-mid:   #7A6858;
+    --text-soft:  #A89280;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: #1a0e06;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── MUSIC PLAYER ─────────────────────────────────────── */
+  #music-toggle {
+    position: fixed;
+    top: 1.6rem;
+    left: 2rem;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+
+  #music-toggle:hover { opacity: 1; }
+
+  .music-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 0.5px solid var(--petal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* animated bars when playing */
+  .bar-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  .bar {
+    width: 2px;
+    background: var(--petal);
+    border-radius: 1px;
+    animation: bounce 0.8s ease-in-out infinite alternate;
+  }
+
+  .bar:nth-child(1) { height: 5px;  animation-delay: 0s; }
+  .bar:nth-child(2) { height: 10px; animation-delay: 0.15s; }
+  .bar:nth-child(3) { height: 7px;  animation-delay: 0.3s; }
+  .bar:nth-child(4) { height: 12px; animation-delay: 0.1s; }
+
+  @keyframes bounce {
+    from { transform: scaleY(0.3); }
+    to   { transform: scaleY(1); }
+  }
+
+  .music-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--petal);
+  }
+
+  body.music-paused .bar { animation-play-state: paused; }
+  body.music-paused .music-icon { border-color: var(--text-soft); }
+  body.music-paused .bar { background: var(--text-soft); }
+  body.music-paused .music-label { color: var(--text-soft); }
+
+  /* ─── SECTION 1 — HERO ──────────────────────────────────── */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Flower background image — replace src with your actual flower photo */
+  #hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('cute.jpg'); /* ← replace */
+    background-size: cover;
+    background-position: center;
+    /* warm tint overlay via mix-blend-mode + pseudo */
+    filter: saturate(1.1) brightness(0.82);
+    transform: scale(1.04);
+    animation: slow-zoom 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes slow-zoom {
+    from { transform: scale(1.04); }
+    to   { transform: scale(1.12); }
+  }
+
+  /* warm colour wash over the flower photo */
+  #hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(207,125,101,0.18) 0%, transparent 70%),
+      linear-gradient(to bottom, rgba(242,222,199,0.08) 0%, rgba(58,50,40,0.55) 100%);
+  }
+
+  /* soft vignette frame */
+  #hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 40%, rgba(26,14,6,0.65) 100%);
+    pointer-events: none;
+  }
+
+  /* top gradient fade to nothing */
+  #hero-top-fade {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 18%;
+    background: linear-gradient(to bottom, rgba(26,14,6,0.3), transparent);
+    pointer-events: none;
+  }
+
+  /* bottom gradient leading into next section */
+  #hero-bottom-fade {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, rgba(26,14,6,0.9));
+    pointer-events: none;
+  }
+
+  /* Left palette bar */
+  .accent-bar {
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(to bottom,
+      var(--sage-blue) 0%,
+      var(--olive-soft) 25%,
+      var(--terracotta) 55%,
+      var(--petal) 80%,
+      transparent 100%);
+    opacity: 0.65;
+    z-index: 5;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 1.6rem; right: 2.5rem;
+    display: flex; gap: 2rem; align-items: center;
+    z-index: 100;
+  }
+
+  nav a {
+    font-size: 10px; font-weight: 300;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(242,222,199,0.45);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  nav a:hover { color: var(--petal); }
+
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--terracotta); opacity: 0.7;
+  }
+
+  /* Hero floating text */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 0 1.5rem;
+  }
+
+  .eyebrow {
+    font-size: 10px; font-weight: 300;
+    letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--olive-soft);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 0.4s;
+  }
+
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    display: block; width: 36px; height: 0.5px;
+    background: var(--olive-soft); opacity: 0.7;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(5rem, 14vw, 10rem);
+    font-weight: 300; font-style: italic;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    text-shadow: 0 2px 40px rgba(207,125,101,0.3);
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 0.7s;
+  }
+
+  .hero-name .warm {
+    color: var(--petal);
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2.8vw, 1.5rem);
+    font-weight: 300; font-style: italic;
+    color: rgba(242,222,199,0.45);
+    letter-spacing: 0.3em;
+    margin-top: 0.6rem;
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 1s;
+  }
+
+  .hero-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 2.6vw, 1.6rem);
+    font-weight: 300;
+    color: rgba(242,222,199,0.75);
+    line-height: 1.75;
+    max-width: 480px;
+    margin: 0 auto 3.5rem;
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 1.2s;
+  }
+
+  .hero-line em { color: var(--terracotta); font-style: italic; }
+
+  /* Enter button */
+  .enter-btn {
+    display: inline-flex; align-items: center; gap: 1rem;
+    padding: 0.85rem 2.5rem;
+    border: 0.5px solid rgba(225,184,162,0.45);
+    color: var(--petal);
+    font-family: 'Jost', sans-serif;
+    font-size: 10px; font-weight: 300;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.4s;
+    background: rgba(225,184,162,0.05);
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 1.5s;
+  }
+
+  .enter-btn:hover {
+    background: rgba(225,184,162,0.1);
+    border-color: rgba(225,184,162,0.8);
+  }
+
+  .btn-arrow {
+    width: 20px; height: 0.5px;
+    background: var(--petal);
+    position: relative; transition: width 0.4s;
+  }
+
+  .enter-btn:hover .btn-arrow { width: 32px; }
+
+  .btn-arrow::after {
+    content: '';
+    position: absolute; right: 0; top: -3px;
+    width: 6px; height: 6px;
+    border-right: 0.5px solid var(--petal);
+    border-top: 0.5px solid var(--petal);
+    transform: rotate(45deg);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.2rem; left: 50%; transform: translateX(-50%);
+    font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(242,222,199,0.3);
+    animation: breathe 3.5s ease-in-out infinite;
+    z-index: 10;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.7; }
+  }
+
+  
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION 2 — PHOTO CAROUSEL ───────────────────────── */
+  #gallery {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Photo slideshow background */
+  .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    /* warm blur */
+    filter: blur(6px) saturate(1.15) brightness(0.7) sepia(0.18);
+    transform: scale(1.08);
+  }
+
+  .slide.active { opacity: 1; }
+
+  /*
+    ─── ADD YOUR PHOTOS HERE ──────────────────────────────
+    Replace the background-image URLs below with your actual photo paths.
+    e.g. background-image: url('photos/us1.jpg');
+    You can add as many .slide divs as you want inside #gallery-slides.
+    ────────────────────────────────────────────────────────
+  */
+
+  /* Warm colour wash over photos */
+  #gallery-overlay {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(207,125,101,0.15) 0%, transparent 70%),
+      linear-gradient(to bottom, rgba(26,14,6,0.55) 0%, rgba(58,36,20,0.3) 50%, rgba(26,14,6,0.65) 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  #gallery-vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 30%, rgba(26,14,6,0.7) 100%);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Gallery text content */
+  .gallery-content {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 4rem 2rem;
+    max-width: 680px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  .gallery-content.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .gallery-eyebrow {
+    font-size: 10px; font-weight: 300;
+    letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--sage-blue);
+    margin-bottom: 2rem;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+  }
+
+  .gallery-eyebrow::before, .gallery-eyebrow::after {
+    content: '';
+    display: block; width: 36px; height: 0.5px;
+    background: var(--sage-blue); opacity: 0.6;
+  }
+
+  .gallery-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 300; font-style: italic;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 1.8rem;
+    text-shadow: 0 2px 30px rgba(207,125,101,0.2);
+  }
+
+  .gallery-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    color: rgba(242,222,199,0.7);
+    line-height: 1.85;
+    max-width: 480px;
+    margin: 0 auto 3rem;
+  }
+
+  .gallery-body em { color: var(--petal); font-style: italic; }
+
+  /* Photo counter dots */
+  .slide-dots {
+    display: flex; gap: 8px; justify-content: center;
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 10;
+  }
+
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(242,222,199,0.25);
+    cursor: pointer; transition: background 0.3s, transform 0.3s;
+  }
+
+  .dot.active {
+    background: var(--petal);
+    transform: scale(1.3);
+  }
+
+  /* ─── SECTION 3 — CLOSING ───────────────────────────────── */
+  #closing {
+    position: relative;
+    width: 100%;
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a0e06;
+    overflow: hidden;
+  }
+
+  #closing::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 50%, rgba(207,125,101,0.1) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 20% 80%, rgba(153,180,170,0.08) 0%, transparent 55%);
+  }
+
+  .closing-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 4rem 2rem;
+    max-width: 600px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  .closing-content.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  .closing-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3.5vw, 2rem);
+    font-weight: 300; font-style: italic;
+    color: var(--petal);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .closing-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 300; font-style: italic;
+    color: var(--cream);
+    opacity: 0.2;
+    letter-spacing: 0.05em;
+  }
+
+  /* Corner detail */
+  .corner-sig {
+    position: absolute; bottom: 2rem; right: 2.5rem;
+    font-size: 9px; letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(242,222,199,0.18);
+  }
+
+  /* Palette bar on gallery and closing sections */
+  .section-accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(to bottom,
+      var(--sage-blue),
+      var(--terracotta),
+      var(--petal),
+      transparent);
+    opacity: 0.4;
+    z-index: 5;
+  }
+
+</style>
+</head>
+<body class="music-paused">
+
+<!-- ── AUDIO (placeholder) ──────────────────────────────────
+     Replace 'YOUR_MUSIC_FILE.mp3' with your actual track path.
+     e.g. src="music/our-song.mp3"
+─────────────────────────────────────────────────────────── -->
+<audio id="bg-music" loop preload="none">
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Music toggle -->
+<div id="music-toggle" onclick="toggleMusic()">
+  <div class="music-icon">
+    <div class="bar-wrap">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+  <span class="music-label" id="music-label">play</span>
+</div>
+
+<!-- Fixed nav -->
+<nav>
+  <a href="#gallery"></a>
+  <a href="#closing"></a>
+  <div class="nav-dot"></div>
+  <a href="#closing"></a>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 1 — HERO
+══════════════════════════════════════════════════════════ -->
+<section id="hero">
+
+  <!-- 
+    ── FLOWER BACKGROUND ──────────────────────────────────────
+    Replace 'FLOWER_BACKGROUND.jpg' with your actual flower photo.
+    A dreamy bouquet or garden shot works beautifully here.
+    ─────────────────────────────────────────────────────────── 
+  -->
+  <div id="hero-bg" style="background-image: url('cute.jpg');"></div>
+  <div id="hero-vignette"></div>
+  <div id="hero-top-fade"></div>
+  <div id="hero-bottom-fade"></div>
+  <div class="accent-bar"></div>
+
+
+  <!-- Floating text — not in a box, just there -->
+  <div class="hero-content">
+    <div class="eyebrow">my dear</div>
+
+    <h1 class="hero-name">
+      <span class="warm">Mi</span><br>Vida
+    </h1>
+
+    <p class="hero-sub"></p>
+
+    <p class="hero-line">
+      I want to love you —<br> how you <em>ought to</em> be <em>dear.</em>
+    </p>
+
+  
+  </div>
+
+  
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 2 — PHOTO GALLERY
+══════════════════════════════════════════════════════════ -->
+<section id="gallery">
+
+  <!-- 
+    ── YOUR PHOTOS GO HERE ─────────────────────────────────────
+    Duplicate the .slide div for each photo you want.
+    Replace the background-image URL with your photo path.
+    Example:
+      <div class="slide" style="background-image:url('photos/photo1.jpg');"></div>
+      <div class="slide" style="background-image:url('photos/photo2.jpg');"></div>
+    
+    The slideshow auto-advances every 5 seconds.
+    Add as many as you like — the JS handles the rest.
+    ─────────────────────────────────────────────────────────── 
+  -->
+  <div id="gallery-slides">
+    <div class="slide active" style="background-image:url('1.jpg');"></div>
+    <div class="slide"        style="background-image:url('2.jpg');"></div>
+    <div class="slide"        style="background-image:url('3.jpg');"></div>
+    <div class="slide"        style="background-image:url('4.jpg');"></div>
+    <div class="slide"        style="background-image:url('5.jpg');"></div>
+    <div class="slide"        style="background-image:url('6.jpg');"></div>
+    <div class="slide"        style="background-image:url('7.jpg');"></div>
+    <div class="slide"        style="background-image:url('8.jpg');"></div>
+    <div class="slide"        style="background-image:url('9.jpg');"></div>
+    <div class="slide"        style="background-image:url('10.jpg');"></div>
+    <div class="slide"        style="background-image:url('11.jpg');"></div>
+    <div class="slide"        style="background-image:url('12.jpg');"></div>
+    <div class="slide"        style="background-image:url('13.jpg');"></div>
+    <div class="slide"        style="background-image:url('14.jpg');"></div>
+    <div class="slide"        style="background-image:url('15.jpg');"></div>
+  </div>
+
+  <div id="gallery-overlay"></div>
+  <div id="gallery-vignette"></div>
+  <div class="section-accent"></div>
+
+  <!-- Text floating over the blurred photos -->
+  <div class="gallery-content" id="gallery-text">
+    <div class="gallery-eyebrow">every moment</div>
+
+
+    <p class="gallery-body">
+      I've been thinking long and hard of everything , of you , of me , of us dear , of how our <br>
+      relationship ought to be , of how I want to love you , I've thought of how far we've come ,<br>
+      of how short I've fallen , of how short I've kept on falling and I don't want that , I don't want a shallow relationship with you <br>
+      I want that deep kind of love between us , where passion consumes us and time only makes it pulse faster , the kind you wake every morning <br>
+      in perpetual bliss , the kind that propells us in our ambitions , you to be a great doctor dear and me in law , to be the best for the sake of ourselves and for <em>our</em> future dear ,<br>
+      the future we intend to spend together , I want to be <em>your</em> devoted partner , <em>your</em> loving husband , a great father to <em>our</em> kids - AMEN <br>
+      I want to be your person <em>Jemimah</em> , someone you'll never regret being with , someone you'll love spending each and every moment with <em>my dear.</em>
+    
+    </p>
+  </div>
+
+  <!-- Slide dots -->
+  <div class="slide-dots" id="slide-dots"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 3 — CLOSING
+══════════════════════════════════════════════════════════ -->
+<section id="closing">
+  <div class="section-accent"></div>
+
+  <div class="closing-content" id="closing-text">
+    <p class="closing-line">
+      I know it's a process , but so is everyting meaningful , and you're worth every second spent my dear ,<br>
+      you are a great woman dear and I'm genuinenly lucky to have you , thank you for everything my love .
+    
+    </p>
+    <div class="closing-name">143</div>
+  </div>
+
+  <div class="corner-sig">For my baby · Always</div>
+</section>
+
+<script>
+  // ── MUSIC ──────────────────────────────────────────────────
+  const audio = document.getElementById('bg-music');
+  const label = document.getElementById('music-label');
+
+  function toggleMusic() {
+    if (audio.paused) {
+      audio.play().catch(() => {});
+      document.body.classList.remove('music-paused');
+      label.textContent = 'pause';
+    } else {
+      audio.pause();
+      document.body.classList.add('music-paused');
+      label.textContent = 'play';
+    }
+  }
+
+  // ── PHOTO SLIDESHOW ────────────────────────────────────────
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('slide-dots');
+  let current = 0;
+  let slideTimer;
+
+  // Build dots dynamically based on slide count
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+  });
+
+  function goToSlide(n) {
+    slides[current].classList.remove('active');
+    dotsContainer.children[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    dotsContainer.children[current].classList.add('active');
+    clearInterval(slideTimer);
+    slideTimer = setInterval(nextSlide, 5000);
+  }
+
+  function nextSlide() { goToSlide(current + 1); }
+  slideTimer = setInterval(nextSlide, 5000);
+
+  // ── SCROLL REVEAL ──────────────────────────────────────────
+  const reveals = document.querySelectorAll('.gallery-content, .closing-content');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ── PARALLAX on hero bg (subtle) ───────────────────────────
+  const heroBg = document.getElementById('hero-bg');
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    const heroH   = document.getElementById('hero').offsetHeight;
+    if (scrollY < heroH) {
+      heroBg.style.transform = `scale(1.08) translateY(${scrollY * 0.25}px)`;
+    }
+  }, { passive: true });
+</script>
+
+</body>
+</html>
